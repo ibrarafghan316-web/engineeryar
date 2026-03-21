@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="bootstrap.css">
+    <link rel="stylesheet" href="bootstrap.rtl.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="all.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی با انتخاب زبان -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item">Quantity</span>
+                        <span class="menu-item">RCC</span>
+                        <span class="menu-item">Area</span>
+                        <span class="menu-item">Volume</span>
+                        <span class="menu-item">Convert</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="languageSelect" class="language-select" onchange="changeLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول -->
+                    <select id="currencySelect" class="currency-select" onchange="changeCurrencyType(this.value)">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ خشت‌های دیوار</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ تعداد خشت، سیمنت، ریگ و مصالح</p>
+
+            <!-- نرخ ارز -->
+            <div class="exchange-rate mt-2">
+                <small id="exchangeRateLabel">نرخ دالر:</small>
+                <input type="number" id="exchangeRate" value="85" min="1" step="1"
+                    class="form-control form-control-sm d-inline-block w-auto" onchange="updateExchangeRate()">
+                <small>؋</small>
+            </div>
+        </div>
+
+        <!-- انتخاب واحد طول و نوع خشت -->
+        <div class="unit-selector p-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthUnitLabel">واحد طول:</label>
+                    <select class="form-select" id="lengthUnit" onchange="changeLengthUnit()">
+                        <option value="m" id="meterOption">متر (m)</option>
+                        <option value="cm" id="cmOption">سانتیمتر (cm)</option>
+                        <option value="ft" id="ftOption">فوت (ft)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="brickTypeLabel">نوع خشت:</label>
+                    <select class="form-select" id="brickType" onchange="loadBrickPreset()">
+                        <option value="standard" id="standardBrickOption">خشت معمولی (۲۲×۱۱×۷)</option>
+                        <option value="perforated" id="perforatedBrickOption">خشت سوراخدار</option>
+                        <option value="fire" id="fireBrickOption">خشت نسوز</option>
+                        <option value="block" id="blockBrickOption">بلوک سیمنتی (۴۰×۲۰×۲۰)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="wastePercentLabel">درصد ضایعات:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="wastePercent" value="5" min="0" max="20" step="1">
+                        <span class="input-group-text">٪</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ابعاد دیوار -->
+        <h5 class="section-title" id="wallDimensionsTitle">
+            <i class="fas fa-arrows-alt-h me-2"></i>ابعاد دیوار
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthLabel">طول (L)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="wallLength" value="4" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="heightLabel">بلندی (H)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="wallHeight" value="3" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="thicknessLabel">ضخامت (T)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="wallThickness" value="0.2" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ابعاد خشت -->
+        <h5 class="section-title" id="brickDimensionsTitle">
+            <i class="fas fa-cube me-2"></i>ابعاد خشت
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthLabel2">طول (L)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="brickLength" value="0.22" step="0.001" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="widthLabel">عرض (W)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="brickWidth" value="0.11" step="0.001" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="heightLabel2">بلندی (H)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="brickHeight" value="0.07" step="0.001" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ملات و نسبت‌ها -->
+        <h5 class="section-title" id="mortarTitle">
+            <i class="fas fa-mortar-pestle me-2"></i>ملات و نسبت‌ها
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="cementLabel">سیمنت:</label>
+                    <input type="number" class="form-control" id="cementRatio" value="1" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="sandLabel">ریگ:</label>
+                    <input type="number" class="form-control" id="sandRatio" value="4" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="mortarThickLabel">ضخامت ملات</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mortarThick" value="10" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="quantityLabel">تعداد</label>
+                    <input type="number" class="form-control" id="quantity" value="1" step="0.1" min="0">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="dryVolumeLabel">حجم خشک</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="dryVolume" value="1.27" step="0.01" min="0">
+                        <span class="input-group-text">m³</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="cementBagWeightLabel">وزن بوری سیمنت</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="cementBagWeight" value="50" step="1" min="0">
+                        <span class="input-group-text">kg</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="cementBagRateLabel">قیمت فی بوری</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="cementBagRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قیمت‌ها -->
+        <h5 class="section-title" id="pricesTitle">
+            <i class="fas fa-coins me-2"></i>قیمت‌ها (اختیاری)
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" id="sandRateLabel">قیمت ریگ (فی m³)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="sandRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" id="brickRateLabel">قیمت خشت (فی یکی)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="brickRate" value="0" step="0.1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" id="subtractAreaLabel">کم کردن مساحت (در و پنجره)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="subtractArea" value="0" step="0.1" min="0">
+                        <span class="input-group-text">m²</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generatePDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateBricks()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج و نمودار -->
+        <div class="row m-0">
+            <div class="col-md-7">
+                <div class="result-table">
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody">
+                            <tr>
+                                <td id="wallVolumeText">حجم دیوار</td>
+                                <td id="wallVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="dryMortarText">ملات خشک</td>
+                                <td id="dryMortar">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="cementText">سیمنت</td>
+                                <td id="cement">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="sandText">ریگ</td>
+                                <td id="sand">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="numBricksText">تعداد خشت</td>
+                                <td id="numBricks">-</td>
+                                <td id="bricksUnit">خشت</td>
+                            </tr>
+                            <tr>
+                                <td id="wallWeightText">وزن دیوار</td>
+                                <td id="wallWeight">-</td>
+                                <td id="tonUnit">تن</td>
+                            </tr>
+                            <tr>
+                                <td id="bricksCostText">قیمت خشت</td>
+                                <td id="bricksCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="cementBagsText">بوری‌های سیمنت</td>
+                                <td id="cementBags">-</td>
+                                <td id="bagsUnit">بوری</td>
+                            </tr>
+                            <tr>
+                                <td id="cementCostText">قیمت سیمنت</td>
+                                <td id="cementCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="sandCostText">قیمت ریگ</td>
+                                <td id="sandCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr class="table-active">
+                                <td id="totalCostText">جمله قیمت</td>
+                                <td id="totalCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="chart-container">
+                    <canvas id="costChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="unit-toggle">
+            <span class="badge" onclick="convertUnits('ft3')">ft³</span>
+            <span class="badge" onclick="convertUnits('yd3')">yd³</span>
+            <span class="badge" onclick="convertUnits('brass')">brass</span>
+            <span class="float-left text-muted" id="clickToConvert">کلیک کنید برای تبدیل</span>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="historyModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="historyModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/brick-languages.js"></script>
+    <script src="js/brick-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

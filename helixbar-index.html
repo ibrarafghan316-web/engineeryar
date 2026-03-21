@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helix Bar Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleHelixBarDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="helixBarLanguageSelect" class="language-select"
+                        onchange="changeHelixBarLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول (مخفی) -->
+                    <select id="helixBarCurrencySelect" class="currency-select" style="display: none;">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ سیخ حلزونی</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showHelixBarHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ طول برش سیخ حلزونی برای ستون‌ها و شمع‌ها</p>
+        </div>
+
+        <!-- نمایش فرمول -->
+        <div class="formula-box p-3 bg-light">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <span class="formula-badge" id="formulaText">فرمول: L = √[(πD)² + p²] × n</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- انتخاب واحد طول و نوع حلزون -->
+        <div class="unit-selector p-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthUnitLabel">واحد طول:</label>
+                    <select class="form-select" id="lengthUnit" onchange="changeHelixBarLengthUnit()">
+                        <option value="m" id="meterOption">متر (m)</option>
+                        <option value="cm" id="cmOption">سانتیمتر (cm)</option>
+                        <option value="mm" id="mmOption">ملی‌متر (mm)</option>
+                        <option value="ft" id="ftOption">فوت (ft)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="helixTypeLabel">نوع حلزون:</label>
+                    <select class="form-select" id="helixType">
+                        <option value="spiral" selected id="spiralOption">مارپیچ</option>
+                        <option value="stirrup" id="stirrupOption">خاموت دایره‌ای</option>
+                        <option value="pile" id="pileOption">آرماتور شمع</option>
+                        <option value="column" id="columnOption">خاموت ستون</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="barDiameterLabel">قطر سیخ:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="barDiameter" value="10" step="1" min="0">
+                        <span class="input-group-text unit-length">mm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ابعاد سیخ حلزونی -->
+        <h5 class="section-title" id="helixDimensionsTitle">
+            <i class="fas fa-arrows-alt-h me-2"></i>ابعاد سیخ حلزونی
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="heightLabel">ارتفاع (H)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="helixHeight" value="3" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="diameterLabel">قطر (D)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="helixDiameter" value="0.5" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="pitchLabel">گام (p)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="helixPitch" value="0.1" step="0.01" min="0.01">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- اطلاعات اضافی -->
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <span id="turnsLabel" class="info-label">تعداد حلقه‌ها:</span>
+                        <span id="numberOfTurns" class="info-value">30</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <span id="lengthPerTurnLabel" class="info-label">طول هر حلقه:</span>
+                        <span id="lengthPerTurn" class="info-value">1.58 m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generateHelixBarPDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateHelixBar()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareHelixBarResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveHelixBarCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج -->
+        <div class="row m-0">
+            <div class="col-md-12">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="resultsTitle">نتایج محاسبات</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialHeader">مصالح</th>
+                                <th id="quantityHeader">مقدار</th>
+                                <th id="unitHeader">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="cuttingLengthText">طول برش</td>
+                                <td id="cuttingLength">-</td>
+                                <td class="length-unit">m</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="unit-toggle" onclick="convertHelixBarUnits()">
+            <span class="badge unit-badge">ft</span>
+            <span class="badge unit-badge">yd</span>
+            <span class="badge unit-badge">m</span>
+            <span class="float-left text-muted" id="clickToConvert">کلیک کنید برای تبدیل واحد طول</span>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="helixBarHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="helixBarHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/helixbar-languages.js"></script>
+    <script src="js/helixbar-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plum Concrete Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="togglePlumDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="plumLanguageSelect" class="language-select" onchange="changePlumLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول -->
+                    <select id="plumCurrencySelect" class="currency-select"
+                        onchange="changePlumCurrencyType(this.value)">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ پلم کانکریت</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showPlumHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ مقدار سنگ (پلم)، کانکریت و قیمت برای پی‌سازی و خاکریزی</p>
+
+            <!-- نرخ ارز -->
+            <div class="exchange-rate mt-2">
+                <small id="exchangeRateLabel">نرخ دالر:</small>
+                <input type="number" id="exchangeRate" value="85" min="1" step="1"
+                    class="form-control form-control-sm d-inline-block w-auto" onchange="updatePlumExchangeRate()">
+                <small>؋</small>
+            </div>
+        </div>
+
+        <!-- اطلاعات عمومی -->
+        <div class="info-box p-3 bg-light">
+            <i class="fas fa-info-circle me-2"></i>
+            <span id="plumInfo">پلم کانکریت نوعی کانکریت است که در آن از سنگ‌های درشت (۱۵۰ تا ۳۰۰ میلی‌متر) به عنوان
+                پرکننده استفاده می‌شود. حجم سنگ‌ها معمولاً بین ۳۰٪ تا ۴۰٪ حجم کل است.</span>
+        </div>
+
+        <!-- انتخاب واحد طول وگرید -->
+        <div class="unit-selector p-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthUnitLabel">واحد طول:</label>
+                    <select class="form-select" id="lengthUnit" onchange="changePlumLengthUnit()">
+                        <option value="m" id="meterOption">متر (m)</option>
+                        <option value="cm" id="cmOption">سانتیمتر (cm)</option>
+                        <option value="ft" id="ftOption">فوت (ft)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="plumTypeLabel">نوع سنگ:</label>
+                    <select class="form-select" id="plumType" onchange="updatePlumDensity()">
+                        <option value="granite" selected id="graniteOption">گرانیت</option>
+                        <option value="basalt" id="basaltOption">بازالت</option>
+                        <option value="limestone" id="limestoneOption">سنگ آهک</option>
+                        <option value="quartzite" id="quartziteOption">کوارتزیت</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="concreteGradeLabel">گریڈ کانکریت:</label>
+                    <select class="form-select" id="concreteGrade" onchange="loadGradePreset()">
+                        <option value="m10" selected>M10 (1:3:6)</option>
+                        <option value="m15">M15 (1:2:4)</option>
+                        <option value="m20">M20 (1:1.5:3)</option>
+                        <option value="m25">M25 (1:1:2)</option>
+                        <option value="custom">دلخواه</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- ابعاد پی / بستر -->
+        <h5 class="section-title" id="foundationDimensionsTitle">
+            <i class="fas fa-arrows-alt-h me-2"></i>ابعاد پی / بستر
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthLabel">طول (L)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="foundationLength" value="5" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="widthLabel">عرض (w)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="foundationWidth" value="3" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="depthLabel">عمق (d)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="foundationDepth" value="1" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="quantityLabel">تعداد:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="quantity" value="1" step="1" min="1">
+                        <span class="input-group-text">عدد</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- پارامترهای سنگ (پلم) -->
+        <h5 class="section-title" id="plumParametersTitle">
+            <i class="fas fa-mountain me-2"></i>پارامترهای سنگ (پلم)
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="plumPercentageLabel">فیصدی سنگ (پلم)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="plumPercentage" value="35" step="5" min="0"
+                            max="50">
+                        <span class="input-group-text">٪</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="plumSizeLabel">اندازه سنگ (پلم)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="plumSize" value="200" step="10" min="100"
+                            max="300">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="plumDensityLabel">چگالی سنگ</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="plumDensity" value="2650" step="10" min="2000"
+                            max="3000">
+                        <span class="input-group-text">kg/m³</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="plumSpacingLabel">فاصله بین سنگ‌ها</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="plumSpacing" value="150" step="10" min="50"
+                            max="300">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نسبت مخلوط کانکریت -->
+        <h5 class="section-title" id="concreteMixTitle">
+            <i class="fas fa-mortar-pestle me-2"></i>نسبت مخلوط کانکریت
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="cementLabel">سیمنت:</label>
+                    <input type="number" class="form-control" id="cementRatio" value="1" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="sandLabel">ریگ:</label>
+                    <input type="number" class="form-control" id="sandRatio" value="3" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="aggregateLabel">جغل:</label>
+                    <input type="number" class="form-control" id="aggregateRatio" value="6" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="dryVolumeLabel">حجم خشک:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="dryVolume" value="1.52" step="0.01" min="0">
+                        <span class="input-group-text">m³</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="cementBagWeightLabel">وزن بوری سیمنت:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="cementBagWeight" value="50" step="1" min="0">
+                        <span class="input-group-text">kg</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="waterCementLabel">نسبت آب به سیمنت:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="waterCementRatio" value="0.6" step="0.01" min="0"
+                            max="1">
+                        <span class="input-group-text">٪</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قیمت‌ها -->
+        <h5 class="section-title" id="pricesTitle">
+            <i class="fas fa-coins me-2"></i>قیمت‌ها (اختیاری)
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="cementBagRateLabel">قیمت فی بوری سیمنت:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="cementBagRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="sandRateLabel">قیمت ریگ (فی m³):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="sandRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="aggregateRateLabel">قیمت جغل (فی m³):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="aggregateRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="plumRateLabel">قیمت سنگ (پلم) (فی تن):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="plumRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="concreteRateLabel">قیمت کانکریت (فی m³):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="concreteRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generatePlumPDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculatePlum()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="sharePlumResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="savePlumCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج - سه جدول -->
+        <div class="row m-0">
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="volumeText">مقادیر حجمی</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="totalVolumeText">حجم کل</td>
+                                <td id="totalVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="plumVolumeText">حجم سنگ (پلم)</td>
+                                <td id="plumVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="concreteVolumeText">حجم کانکریت</td>
+                                <td id="concreteVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="dryConcreteVolumeText">حجم خشک کانکریت</td>
+                                <td id="dryConcreteVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="cementVolumeText">حجم سیمنت</td>
+                                <td id="cementVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="sandVolumeText">حجم ریگ</td>
+                                <td id="sandVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="aggregateVolumeText">حجم جغل</td>
+                                <td id="aggregateVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="cementBagsText">بوری‌های سیمنت</td>
+                                <td id="cementBags">-</td>
+                                <td id="bagsUnit">بوری</td>
+                            </tr>
+                            <tr>
+                                <td id="numberOfPlumsText">تعداد سنگ‌ها</td>
+                                <td id="numberOfPlums">-</td>
+                                <td id="piecesUnit">عدد</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="weightText">مقادیر وزنی</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح</th>
+                                <th id="weightTh">وزن</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="concreteWeightText">وزن کانکریت</td>
+                                <td id="concreteWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="cementWeightText">وزن سیمنت</td>
+                                <td id="cementWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="sandWeightText">وزن ریگ</td>
+                                <td id="sandWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="aggregateWeightText">وزن جغل</td>
+                                <td id="aggregateWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="plumWeightText">وزن سنگ‌ها</td>
+                                <td id="plumWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr class="table-active">
+                                <td id="totalWeightText">وزن کل</td>
+                                <td id="totalWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="costText">قیمت‌ها</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح</th>
+                                <th id="costTh">قیمت</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="concreteCostText">قیمت کانکریت</td>
+                                <td id="concreteCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="cementCostText">قیمت سیمنت</td>
+                                <td id="cementCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="sandCostText">قیمت ریگ</td>
+                                <td id="sandCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="aggregateCostText">قیمت جغل</td>
+                                <td id="aggregateCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="plumCostText">قیمت سنگ</td>
+                                <td id="plumCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr class="table-active">
+                                <td id="totalCostText">جمله قیمت</td>
+                                <td id="totalCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="row m-0">
+            <div class="col-md-6">
+                <div class="unit-toggle" onclick="convertPlumVolumeUnits()">
+                    <span class="badge">m³</span>
+                    <span class="badge">ft³</span>
+                    <span class="badge">yd³</span>
+                    <span class="badge">brass</span>
+                    <span class="float-left text-muted" id="clickToConvertVolume">کلیک کنید برای تبدیل حجم</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="unit-toggle" onclick="convertPlumWeightUnits()">
+                    <span class="badge">kg</span>
+                    <span class="badge">tonne</span>
+                    <span class="badge">lb</span>
+                    <span class="float-left text-muted" id="clickToConvertWeight">کلیک کنید برای تبدیل وزن</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="plumHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="plumHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/plum-languages.js"></script>
+    <script src="js/plum-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

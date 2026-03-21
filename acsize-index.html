@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AC Size Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleAcSizeDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="acSizeLanguageSelect" class="language-select"
+                        onchange="changeAcSizeLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول -->
+                    <select id="acSizeCurrencySelect" class="currency-select"
+                        onchange="changeAcSizeCurrencyType(this.value)">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ سایز کولر</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showAcSizeHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ ظرفیت مناسب کولر برای خنک‌کاری اتاق بر اساس مساحت و عوامل محیطی</p>
+
+            <!-- نرخ ارز -->
+            <div class="exchange-rate mt-2">
+                <small id="exchangeRateLabel">نرخ دالر:</small>
+                <input type="number" id="exchangeRate" value="85" min="1" step="1"
+                    class="form-control form-control-sm d-inline-block w-auto" onchange="updateAcSizeExchangeRate()">
+                <small>؋</small>
+            </div>
+        </div>
+
+        <!-- فرمول راهنما -->
+        <div class="formula-box p-3 bg-light">
+            <div class="row">
+                <div class="col-md-12">
+                    <span id="formulaInfo"><i class="fas fa-info-circle me-2"></i>فرمول تقریبی: ۲۰ BTU/h به ازای هر متر
+                        مربع + عوامل اضافی</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- انتخاب واحد طول -->
+        <div class="unit-selector p-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthUnitLabel">واحد طول:</label>
+                    <select class="form-select" id="lengthUnit" onchange="changeAcSizeLengthUnit()">
+                        <option value="m" id="meterOption">متر (m)</option>
+                        <option value="cm" id="cmOption">سانتیمتر (cm)</option>
+                        <option value="ft" id="ftOption">فوت (ft)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- ابعاد اتاق -->
+        <h5 class="section-title" id="roomDimensionsTitle">
+            <i class="fas fa-arrows-alt-h me-2"></i>ابعاد اتاق
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthLabel">طول</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="roomLength" value="5" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="widthLabel">عرض</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="roomWidth" value="4" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="heightLabel">ارتفاع</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="roomHeight" value="2.7" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- مشخصات اتاق -->
+        <h5 class="section-title" id="roomDetailsTitle">
+            <i class="fas fa-info-circle me-2"></i>مشخصات اتاق
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="roomTypeLabel">نوع اتاق</label>
+                    <select class="form-select" id="roomType">
+                        <option value="bedroom" selected>اتاق خواب</option>
+                        <option value="livingRoom">اتاق نشیمن</option>
+                        <option value="kitchen">آشپزخانه</option>
+                        <option value="office">دفتر کار</option>
+                        <option value="hall">تالار</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="occupantsLabel">تعداد افراد</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="occupants" value="2" step="1" min="0">
+                        <span class="input-group-text">نفر</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="windowsLabel">تعداد پنجره‌ها</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="windows" value="2" step="1" min="0">
+                        <span class="input-group-text">عدد</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="windowAreaLabel">مساحت پنجره‌ها</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="windowArea" value="3" step="0.5" min="0">
+                        <span class="input-group-text">m²</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="doorsLabel">تعداد درها</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="doors" value="1" step="1" min="0">
+                        <span class="input-group-text">عدد</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="insulationLabel">کیفیت عایق‌بندی</label>
+                    <select class="form-select" id="insulation">
+                        <option value="0.9">ضعیف</option>
+                        <option value="1.0" selected>متوسط</option>
+                        <option value="1.1">خوب</option>
+                        <option value="1.2">عالی</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="sunlightLabel">میزان نور خورشید</label>
+                    <select class="form-select" id="sunlight">
+                        <option value="0.9">کم</option>
+                        <option value="1.0" selected>متوسط</option>
+                        <option value="1.1">زیاد</option>
+                        <option value="1.2">بسیار زیاد</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="appliancesLabel">تجهیزات الکتریکی</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="appliances" value="500" step="100" min="0">
+                        <span class="input-group-text">وات</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="climateLabel">شرایط اقلیمی</label>
+                    <select class="form-select" id="climate">
+                        <option value="0.9">معتدل</option>
+                        <option value="1.0" selected>گرم</option>
+                        <option value="1.1">بسیار گرم</option>
+                        <option value="1.2">مرطوب</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- هزینه انرژی (اختیاری) -->
+        <h5 class="section-title" id="energyCostTitle">
+            <i class="fas fa-bolt me-2"></i>هزینه انرژی (اختیاری)
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="pricePerKwhLabel">قیمت فی کیلووات ساعت</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="pricePerKwh" value="0" step="0.1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="hoursPerDayLabel">ساعت در روز</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="hoursPerDay" value="8" step="1" min="0" max="24">
+                        <span class="input-group-text">ساعت</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="monthsPerYearLabel">ماه در سال</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="monthsPerYear" value="6" step="1" min="0"
+                            max="12">
+                        <span class="input-group-text">ماه</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generateAcSizePDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateAcSize()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareAcSizeResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveAcSizeCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج -->
+        <div class="row m-0">
+            <div class="col-md-12">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="resultsTitle">نتایج محاسبات</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialHeader">پارامتر</th>
+                                <th id="quantityHeader">مقدار</th>
+                                <th id="unitHeader">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="roomAreaText">مساحت اتاق</td>
+                                <td id="roomArea">-</td>
+                                <td class="area-unit">m²</td>
+                            </tr>
+                            <tr>
+                                <td id="roomVolumeText">حجم اتاق</td>
+                                <td id="roomVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr class="table-info">
+                                <td id="recommendedCapacityText">ظرفیت توصیه شده</td>
+                                <td id="capacityBTU">-</td>
+                                <td class="btu-unit">BTU/h</td>
+                            </tr>
+                            <tr>
+                                <td id="capacityInTonsText">ظرفیت (تن)</td>
+                                <td id="capacityTons">-</td>
+                                <td class="tons-unit">تن</td>
+                            </tr>
+                            <tr>
+                                <td id="capacityInWattsText">ظرفیت (وات)</td>
+                                <td id="capacityWatts">-</td>
+                                <td class="watts-unit">وات</td>
+                            </tr>
+                            <tr>
+                                <td id="requiredPowerText">توان مصرفی تقریبی</td>
+                                <td id="powerConsumption">-</td>
+                                <td class="watts-unit">وات</td>
+                            </tr>
+                            <tr>
+                                <td id="annualEnergyCostText">هزینه انرژی سالانه</td>
+                                <td id="energyCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- توصیه‌ها -->
+        <div class="row m-0">
+            <div class="col-md-12">
+                <div class="recommendation-panel" id="recommendationPanel">
+                    <h6 class="text-center mb-3" id="recommendationsTitle">توصیه‌ها</h6>
+                    <div class="recommendation-item" id="acTypeRecommendation">
+                        <i class="fas fa-check-circle"></i>
+                        <span>کولر اسپلیت</span>
+                    </div>
+                    <div class="recommendation-item" id="sizeAssessment">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span>✅ ظرفیت مناسب</span>
+                    </div>
+                    <div class="recommendation-item">
+                        <i class="fas fa-lightbulb"></i>
+                        <span id="generalRule">قاعده کلی: ۶۰۰ BTU/h به ازای هر نفر</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="unit-toggle" onclick="convertAcSizeUnits()">
+            <span class="badge unit-badge">BTU/h</span>
+            <span class="badge unit-badge">تن</span>
+            <span class="badge unit-badge">وات</span>
+            <span class="float-left text-muted" id="clickToConvert">کلیک کنید برای تبدیل واحد</span>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="acSizeHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="acSizeHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/acsize-languages.js"></script>
+    <script src="js/acsize-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

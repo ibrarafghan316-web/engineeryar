@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cube Test Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleCubeTestDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="cubeTestLanguageSelect" class="language-select"
+                        onchange="changeCubeTestLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">آزمایش مکعب کانکریت</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showCubeTestHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ مقاومت فشاری کانکریت با استفاده از آزمایش مکعب</p>
+        </div>
+
+        <!-- مشخصات نمونه -->
+        <h5 class="section-title" id="specimenDetailsTitle">
+            <i class="fas fa-cube me-2"></i>مشخصات نمونه
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="cubeIdLabel">شناسه نمونه</label>
+                    <input type="text" class="form-control" id="cubeId" value="CUBE-001">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="cubeSizeLabel">اندازه مکعب</label>
+                    <select class="form-select" id="cubeSize" onchange="updateCubeSize()">
+                        <option value="100">100 mm</option>
+                        <option value="150" selected>150 mm</option>
+                        <option value="200">200 mm</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="ageLabel">سن نمونه</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="age" value="28" min="1" max="365">
+                        <span class="input-group-text" id="ageUnit">روز</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="curingMethodLabel">روش عمل‌آوری</label>
+                    <select class="form-select" id="curingMethod">
+                        <option value="water" selected>عمل‌آوری در آب</option>
+                        <option value="air">عمل‌آوری در هوا</option>
+                        <option value="steam">عمل‌آوری با بخار</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="specimenTypeLabel">نوع نمونه</label>
+                    <select class="form-select" id="specimenType">
+                        <option value="cube" selected>مکعب استاندارد</option>
+                        <option value="cylinder">استوانه</option>
+                        <option value="core">مغزه</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="gradeOfConcreteLabel">گریڈ هدف</label>
+                    <select class="form-select" id="targetGrade">
+                        <option value="15">M15</option>
+                        <option value="20" selected>M20</option>
+                        <option value="25">M25</option>
+                        <option value="30">M30</option>
+                        <option value="35">M35</option>
+                        <option value="40">M40</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- نتایج آزمایش (برای ۳ نمونه) -->
+        <h5 class="section-title" id="testResultsTitle">
+            <i class="fas fa-flask me-2"></i>نتایج آزمایش
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">نمونه ۱ - بار گسیختگی</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="load1" value="450" step="1" min="0">
+                        <span class="input-group-text">kN</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">نمونه ۲ - بار گسیختگی</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="load2" value="460" step="1" min="0">
+                        <span class="input-group-text">kN</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">نمونه ۳ - بار گسیختگی</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="load3" value="470" step="1" min="0">
+                        <span class="input-group-text">kN</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generateCubeTestPDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateCubeTest()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareCubeTestResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveCubeTestCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج محاسبات -->
+        <div class="row m-0">
+            <div class="col-md-6">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="calculationsTitle">نتایج محاسبات</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialHeader">پارامتر</th>
+                                <th id="quantityHeader">مقدار</th>
+                                <th id="unitHeader">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="crossSectionAreaText">مساحت مقطع</td>
+                                <td id="area">-</td>
+                                <td class="area-unit">mm²</td>
+                            </tr>
+                            <tr>
+                                <td>نمونه ۱ - مقاومت فشاری</td>
+                                <td id="strength1">-</td>
+                                <td class="strength-unit">N/mm²</td>
+                            </tr>
+                            <tr>
+                                <td>نمونه ۲ - مقاومت فشاری</td>
+                                <td id="strength2">-</td>
+                                <td class="strength-unit">N/mm²</td>
+                            </tr>
+                            <tr>
+                                <td>نمونه ۳ - مقاومت فشاری</td>
+                                <td id="strength3">-</td>
+                                <td class="strength-unit">N/mm²</td>
+                            </tr>
+                            <tr class="table-info">
+                                <td id="averageStrengthText">مقاومت متوسط</td>
+                                <td id="avgStrength">-</td>
+                                <td class="strength-unit">N/mm²</td>
+                            </tr>
+                            <tr>
+                                <td id="standardDeviationText">انحراف معیار</td>
+                                <td id="stdDev">-</td>
+                                <td class="strength-unit">N/mm²</td>
+                            </tr>
+                            <tr>
+                                <td id="acceptanceCriteriaText">معیار پذیرش</td>
+                                <td id="acceptance">-</td>
+                                <td></td>
+                            </tr>
+                            <tr class="table-active">
+                                <td id="statusText">وضعیت</td>
+                                <td id="status" colspan="2" class="status-cell">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- اطلاعات استاندارد -->
+            <div class="col-md-6">
+                <div class="standards-panel">
+                    <h6 class="text-center mb-3" id="standardsTitle">اطلاعات استاندارد</h6>
+                    <div class="standard-item">
+                        <i class="fas fa-book"></i>
+                        <span id="criteriaInfo">بر اساس استاندارد ASTM C39 / BS 1881</span>
+                    </div>
+                    <div class="standard-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span id="individualStrengthText">مقاومت تکی</span>
+                        <span class="badge">≥ 0.9 × fck</span>
+                    </div>
+                    <div class="standard-item">
+                        <i class="fas fa-layer-group"></i>
+                        <span id="averageOfThreeText">میانگین سه نمونه</span>
+                        <span class="badge">≥ fck + 4</span>
+                    </div>
+                    <hr>
+                    <div class="standard-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span id="loadingRateText">نرخ بارگذاری</span>
+                    </div>
+                    <div class="standard-item ps-4">
+                        <span id="rateInfo">۰.۲ تا ۰.۴ MPa/s</span>
+                    </div>
+                    <div class="standard-item">
+                        <i class="fas fa-stop"></i>
+                        <span id="endConditionText">شرایط پایان آزمایش</span>
+                    </div>
+                    <div class="standard-item ps-4">
+                        <span id="endInfo">کاهش سریع بار یا گسیختگی مشخص</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="unit-toggle" onclick="convertCubeTestUnits()">
+            <span class="badge unit-badge">N/mm²</span>
+            <span class="badge unit-badge">MPa</span>
+            <span class="badge unit-badge">psi</span>
+            <span class="float-left text-muted" id="clickToConvert">کلیک کنید برای تبدیل واحد مقاومت</span>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="cubeTestHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="cubeTestHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/cubetest-languages.js"></script>
+    <script src="js/cubetest-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipe Calvert Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="togglePipeCalvertDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="pipeCalvertLanguageSelect" class="language-select"
+                        onchange="changePipeCalvertLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول -->
+                    <select id="pipeCalvertCurrencySelect" class="currency-select"
+                        onchange="changePipeCalvertCurrencyType(this.value)">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ پایپ کالورت</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showPipeCalvertHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ ابعاد، حجم و ظرفیت جریان پایپ کالورت</p>
+
+            <!-- نرخ ارز -->
+            <div class="exchange-rate mt-2">
+                <small id="exchangeRateLabel">نرخ دالر:</small>
+                <input type="number" id="exchangeRate" value="85" min="1" step="1"
+                    class="form-control form-control-sm d-inline-block w-auto"
+                    onchange="updatePipeCalvertExchangeRate()">
+                <small>؋</small>
+            </div>
+        </div>
+
+        <!-- انتخاب واحد طول و نوع کالورت -->
+        <div class="unit-selector p-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <label class="form-label" id="lengthUnitLabel">واحد طول:</label>
+                    <select class="form-select" id="lengthUnit" onchange="changePipeCalvertLengthUnit()">
+                        <option value="m" id="meterOption">متر (m)</option>
+                        <option value="cm" id="cmOption">سانتیمتر (cm)</option>
+                        <option value="mm" id="mmOption">ملی‌متر (mm)</option>
+                        <option value="ft" id="ftOption">فوت (ft)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="calvertTypeLabel">نوع کالورت:</label>
+                    <select class="form-select" id="calvertType" onchange="changeCalvertType()">
+                        <option value="circular" selected>دایره‌ای (پایپ)</option>
+                        <option value="box">جعبه‌ای</option>
+                        <option value="arch">قوسی</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="pipeTypeLabel">نوع پایپ:</label>
+                    <select class="form-select" id="pipeType">
+                        <option value="concrete" selected>پایپ کانکریتی</option>
+                        <option value="steel">پایپ فولادی</option>
+                        <option value="pvc">پایپ PVC</option>
+                        <option value="hdpe">پایپ HDPE</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="soilTypeLabel">نوع خاک:</label>
+                    <select class="form-select" id="soilType">
+                        <option value="sand" selected>ریگ</option>
+                        <option value="gravel">جغل</option>
+                        <option value="clay">خاک رس</option>
+                        <option value="mixed">خاک مخلوط</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- ابعاد پایپ کالورت -->
+        <h5 class="section-title" id="pipeDimensionsTitle">
+            <i class="fas fa-arrows-alt-h me-2"></i>ابعاد پایپ کالورت
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="diameterLabel">قطر داخلی (D)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="pipeDiameter" value="1" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3" id="widthContainer" style="display: none;">
+                    <label class="form-label" id="widthLabel">عرض داخلی (W)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="pipeWidth" value="1" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3" id="heightContainer" style="display: none;">
+                    <label class="form-label" id="heightLabel">ارتفاع داخلی (H)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="pipeHeight" value="1" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="lengthLabel">طول پایپ</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="pipeLength" value="10" step="1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="thicknessLabel">ضخامت دیواره</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="wallThickness" value="0.1" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- مشخصات جریان -->
+        <h5 class="section-title" id="flowDetailsTitle">
+            <i class="fas fa-water me-2"></i>مشخصات جریان
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="slopeLabel">شیب</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="slope" value="0.01" step="0.001" min="0">
+                        <span class="input-group-text">m/m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="manningNLabel">ضریب مانینگ (n)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="manningN" value="0.013" step="0.001" min="0">
+                        <span class="input-group-text">-</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="flowRateLabel">دبی جریان</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="flowRate" value="1" step="0.1" min="0">
+                        <span class="input-group-text">m³/s</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="velocityLabel">سرعت جریان</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="flowVelocity" value="1" step="0.1" min="0">
+                        <span class="input-group-text">m/s</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- مشخصات خاکبرداری و خاکریزی -->
+        <h5 class="section-title" id="materialDetailsTitle">
+            <i class="fas fa-mountain me-2"></i>مشخصات خاکبرداری و خاکریزی
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="excavationDepthLabel">عمق خاکبرداری</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="excavationDepth" value="2" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="trenchWidthLabel">عرض ترانشه</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="trenchWidth" value="2" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="fillHeightLabel">ارتفاع خاک‌ریزی روی پایپ</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="fillHeight" value="1" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="concreteCoverLabel">پوشش کانکریت (در صورت نیاز)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="concreteCover" value="0" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قیمت‌ها -->
+        <h5 class="section-title" id="pricesTitle">
+            <i class="fas fa-coins me-2"></i>قیمت‌ها (اختیاری)
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="pipeRateLabel">قیمت پایپ (فی متر)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="pipeRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="excavationRateLabel">قیمت خاکبرداری (فی m³)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="excavationRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="backfillRateLabel">قیمت خاکریزی (فی m³)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="backfillRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="concreteRateLabel">قیمت کانکریت (فی m³)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="concreteRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generatePipeCalvertPDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculatePipeCalvert()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="sharePipeCalvertResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="savePipeCalvertCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج - حجم -->
+        <div class="row m-0">
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="volumeResults">نتایج حجمی</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مورد</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="excavationVolumeText">حجم خاکبرداری</td>
+                                <td id="excavationVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="backfillVolumeText">حجم خاکریزی</td>
+                                <td id="backfillVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="concreteVolumeText">حجم کانکریت</td>
+                                <td id="concreteVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="pipeVolumeText">حجم پایپ</td>
+                                <td id="pipeVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="flowAreaText">مساحت جریان</td>
+                                <td id="flowArea">-</td>
+                                <td class="area-unit">m²</td>
+                            </tr>
+                            <tr>
+                                <td id="wettedPerimeterText">محیط خیس شده</td>
+                                <td id="wettedPerimeter">-</td>
+                                <td class="length-unit">m</td>
+                            </tr>
+                            <tr>
+                                <td id="hydraulicRadiusText">شعاع هیدرولیکی</td>
+                                <td id="hydraulicRadius">-</td>
+                                <td class="length-unit">m</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- نتایج - جریان -->
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="flowResults">نتایج جریان</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مورد</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="flowCapacityText">ظرفیت جریان</td>
+                                <td id="flowCapacity">-</td>
+                                <td class="flow-unit">m³/s</td>
+                            </tr>
+                            <tr>
+                                <td id="flowVelocityText">سرعت جریان</td>
+                                <td id="flowVelocityResult">-</td>
+                                <td class="velocity-unit">m/s</td>
+                            </tr>
+                            <tr>
+                                <td id="flowTimeText">زمان عبور</td>
+                                <td id="flowTime">-</td>
+                                <td>sec</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- نتایج - وزن و قیمت -->
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="costResults">نتایج وزن و قیمت</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مورد</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="pipeWeightText">وزن پایپ</td>
+                                <td id="pipeWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="waterWeightText">وزن آب داخل پایپ</td>
+                                <td id="waterWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="totalWeightText">وزن کل</td>
+                                <td id="totalWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="pipeCostText">قیمت پایپ</td>
+                                <td id="pipeCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="excavationCostText">قیمت خاکبرداری</td>
+                                <td id="excavationCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="backfillCostText">قیمت خاکریزی</td>
+                                <td id="backfillCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="concreteCostText">قیمت کانکریت</td>
+                                <td id="concreteCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr class="table-active">
+                                <td id="totalCostText">جمله قیمت</td>
+                                <td id="totalCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- نمودار هزینه‌ها -->
+        <div class="chart-container">
+            <canvas id="pipeCalvertCostChart"></canvas>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="row m-0">
+            <div class="col-md-6">
+                <div class="unit-toggle" onclick="convertPipeCalvertVolumeUnits()">
+                    <span class="badge">m³</span>
+                    <span class="badge">ft³</span>
+                    <span class="badge">yd³</span>
+                    <span class="badge">brass</span>
+                    <span class="float-left text-muted" id="clickToConvertVolume">کلیک کنید برای تبدیل حجم</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="unit-toggle" onclick="convertPipeCalvertWeightUnits()">
+                    <span class="badge">kg</span>
+                    <span class="badge">lb</span>
+                    <span class="badge">tonne</span>
+                    <span class="badge">US ton</span>
+                    <span class="float-left text-muted" id="clickToConvertWeight">کلیک کنید برای تبدیل وزن</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="pipeCalvertHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="pipeCalvertHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/pipecalvert-languages.js"></script>
+    <script src="js/pipecalvert-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

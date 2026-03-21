@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depth of Foundation Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDepthDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="depthLanguageSelect" class="language-select" onchange="changeDepthLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ عمق تهداب</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showDepthHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ عمق پی ساختمان بر اساس ظرفیت باربری خاک و فرمول رانکین</p>
+        </div>
+
+        <!-- نمایش فرمول رانکین -->
+        <div class="formula-box p-3 bg-light">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <span class="formula-badge" id="rankineFormulaInfo">بر اساس فرمول رانکین: Df = (q/γ) ×
+                        [(1-sinφ)/(1+sinφ)]²</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- انتخاب واحد طول -->
+        <div class="unit-selector p-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label" id="lengthUnitLabel">واحد طول:</label>
+                    <select class="form-select" id="lengthUnit" onchange="changeDepthLengthUnit()">
+                        <option value="m" id="meterOption">متر (m)</option>
+                        <option value="cm" id="cmOption">سانتیمتر (cm)</option>
+                        <option value="ft" id="ftOption">فوت (ft)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="foundationTypeLabel">نوع پی:</label>
+                    <select class="form-select" id="foundationType" onchange="updateFoundationType()">
+                        <option value="isolated" selected id="isolatedOption">پی منفرد</option>
+                        <option value="strip" id="stripOption">پی نواری</option>
+                        <option value="raft" id="raftOption">پی گسترده</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="formulaLabel">فرمول محاسبه:</label>
+                    <select class="form-select" id="formulaType" onchange="updateFormula()">
+                        <option value="rankine" selected>فرمول رانکین</option>
+                        <option value="terzaghi">فرمول ترزاقی</option>
+                        <option value="meyerhof">فرمول مایرهوف</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- پارامترهای خاک -->
+        <h5 class="section-title" id="soilParametersTitle">
+            <i class="fas fa-mountain me-2"></i>پارامترهای خاک
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="soilTypeLabel">نوع خاک</label>
+                    <select class="form-select" id="soilType" onchange="updateSoilPreset()">
+                        <option value="softClay" selected>خاک رس نرم</option>
+                        <option value="stiffClay">خاک رس سخت</option>
+                        <option value="looseSand">شن سست</option>
+                        <option value="denseSand">شن متراکم</option>
+                        <option value="gravel">جغل</option>
+                        <option value="rock">سنگ</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="bearingCapacityLabel">ظرفیت باربری خاک (q)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="bearingCapacity" value="150" step="5" min="0">
+                        <span class="input-group-text">kPa</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="unitWeightLabel">وزن مخصوص خاک (γ)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="unitWeight" value="18" step="0.5" min="0">
+                        <span class="input-group-text">kN/m³</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="angleOfReposeLabel">زاویۀ استقرار (φ)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="angleOfRepose" value="30" step="1" min="0"
+                            max="45">
+                        <span class="input-group-text">درجه</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="cohesionLabel">چسبندگی خاک (c)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="cohesion" value="0" step="1" min="0">
+                        <span class="input-group-text">kPa</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="waterTableDepthLabel">عمق سطح آب زیرزمینی</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="waterTableDepth" value="5" step="0.5" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- پارامترهای بار -->
+        <h5 class="section-title" id="loadParametersTitle">
+            <i class="fas fa-weight-hanging me-2"></i>پارامترهای بار
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="loadOnColumnLabel">بار وارد بر ستون (P)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="columnLoad" value="500" step="10" min="0">
+                        <span class="input-group-text">kN</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="surchargeLabel">بار اضافی (q₀)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="surcharge" value="10" step="1" min="0">
+                        <span class="input-group-text">kPa</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="safetyFactorLabel">ضریب اطمینان (F.S)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="safetyFactor" value="3" step="0.5" min="1">
+                        <span class="input-group-text"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- پارامترهای پی -->
+        <h5 class="section-title" id="foundationParametersTitle">
+            <i class="fas fa-layer-group me-2"></i>پارامترهای پی
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="columnSizeLabel">ابعاد ستون</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="columnSize" value="0.4" step="0.05" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="footingWidthLabel">عرض پی (B)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="footingWidth" value="1.5" step="0.1" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generateDepthPDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateDepth()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareDepthResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveDepthCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج -->
+        <div class="row m-0">
+            <div class="col-md-12">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="resultsTitle">نتایج محاسبات</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialHeader">پارامتر</th>
+                                <th id="quantityHeader">مقدار</th>
+                                <th id="unitHeader">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="minimumDepthText">حداقل عمق مورد نیاز</td>
+                                <td id="minimumDepth">-</td>
+                                <td class="depth-unit">m</td>
+                            </tr>
+                            <tr>
+                                <td id="recommendedDepthText">عمق توصیه شده</td>
+                                <td id="recommendedDepth">-</td>
+                                <td class="depth-unit">m</td>
+                            </tr>
+                            <tr>
+                                <td id="safeBearingCapacityText">ظرفیت باربری مجاز</td>
+                                <td id="safeBearingCapacity">-</td>
+                                <td>kPa</td>
+                            </tr>
+                            <tr>
+                                <td id="footingAreaText">مساحت پی</td>
+                                <td id="footingArea">-</td>
+                                <td class="area-unit">m²</td>
+                            </tr>
+                            <tr>
+                                <td id="settlementText">نشست پیش‌بینی شده</td>
+                                <td id="settlement">-</td>
+                                <td>mm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="unit-toggle" onclick="convertDepthUnits()">
+            <span class="badge unit-badge">m</span>
+            <span class="badge unit-badge">cm</span>
+            <span class="badge unit-badge">ft</span>
+            <span class="float-left text-muted" id="clickToConvert">کلیک کنید برای تبدیل واحد عمق</span>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="depthHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="depthHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/depth-languages.js"></script>
+    <script src="js/depth-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

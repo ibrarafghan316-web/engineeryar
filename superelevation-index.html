@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Elevation Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleSuperelevationDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="superelevationLanguageSelect" class="language-select"
+                        onchange="changeSuperelevationLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول (برای سازگاری با پروژه‌های دیگر، اما در این پروژه استفاده نمی‌شود) -->
+                    <select id="superelevationCurrencySelect" class="currency-select" style="display: none;">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ سوپر élévation</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showSuperelevationHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ ارتفاع طرفین جاده در قوس‌ها برای حرکت ایمن وسایط</p>
+        </div>
+
+        <!-- توضیح فرمول -->
+        <div class="formula-box p-3 bg-light">
+            <div class="row">
+                <div class="col-md-6">
+                    <span class="formula-badge" id="formulaText">فرمول: e = V² / (g × R)</span>
+                </div>
+                <div class="col-md-6">
+                    <span class="explanation-text" id="explanationText">سوپر élévation ارتفاع طرف خارجی قوس نسبت به طرف
+                        داخلی است</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- بخش محاسبه -->
+        <h5 class="section-title" id="superelevationTitle">
+            <i class="fas fa-road me-2"></i>محاسبۀ سوپر élévation
+        </h5>
+        <div class="content">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="input-card">
+                        <div class="input-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <div class="input-content">
+                            <label class="form-label" id="vehicleSpeedLabel">سرعت وسیط</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="vehicleSpeed" value="8" step="0.1"
+                                    min="0">
+                                <span class="input-group-text" id="speedUnit">km/hour</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-card">
+                        <div class="input-icon">
+                            <i class="fas fa-arrows-alt-h"></i>
+                        </div>
+                        <div class="input-content">
+                            <label class="form-label" id="widthOfRoadLabel">عرض جاده</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="roadWidth" value="7" step="0.1" min="0">
+                                <span class="input-group-text" id="widthUnit">m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-card">
+                        <div class="input-icon">
+                            <i class="fas fa-circle-notch"></i>
+                        </div>
+                        <div class="input-content">
+                            <label class="form-label" id="roadRadiusLabel">شعاع قوس جاده</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="roadRadius" value="50" step="1" min="0">
+                                <span class="input-group-text" id="radiusUnit">m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-card">
+                        <div class="input-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="input-content">
+                            <label class="form-label" id="accelerationLabel">شتاب ثقلی</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="gravity" value="9.8" step="0.1" min="0">
+                                <span class="input-group-text" id="accelerationUnit">m/sec²</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generateSuperelevationPDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateSuperelevation()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareSuperelevationResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveSuperelevationCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج -->
+        <div class="row m-0">
+            <div class="col-md-12">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="resultsTitle">نتایج محاسبات</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح / پارامتر</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="superElevationText">سوپر élévation</td>
+                                <td id="superElevationValue">-</td>
+                                <td id="superElevationUnit">cm</td>
+                            </tr>
+                            <tr>
+                                <td>سرعت (تبدیل شده)</td>
+                                <td id="convertedSpeed">-</td>
+                                <td>m/sec</td>
+                            </tr>
+                            <tr>
+                                <td>نسبت سوپر élévation</td>
+                                <td id="eRatio">-</td>
+                                <td>m/m</td>
+                            </tr>
+                            <tr>
+                                <td>زاویه قوس</td>
+                                <td id="angle">-</td>
+                                <td>درجه</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="unit-toggle" onclick="convertSuperelevationUnits()">
+            <span class="badge unit-badge">cm</span>
+            <span class="badge unit-badge">in</span>
+            <span class="badge unit-badge">mm</span>
+            <span class="badge unit-badge">ft</span>
+            <span class="float-left text-muted" id="clickToConvert">کلیک کنید برای تبدیل واحد</span>
+        </div>
+
+        <!-- نمودار مفهومی (اختیاری) -->
+        <div class="diagram-container">
+            <svg viewBox="0 0 400 150" class="diagram-svg">
+                <rect x="50" y="80" width="300" height="20" fill="#aaa" />
+                <rect x="50" y="60" width="300" height="20" fill="#ddd" />
+                <line x1="50" y1="60" x2="50" y2="100" stroke="#333" stroke-width="2" />
+                <line x1="350" y1="60" x2="350" y2="100" stroke="#333" stroke-width="2" />
+                <text x="180" y="120" fill="#333" font-size="12">عرض جاده</text>
+                <text x="150" y="40" fill="#333" font-size="12" id="diagramText">سوپر élévation (e)</text>
+                <line x1="350" y1="60" x2="380" y2="40" stroke="#f00" stroke-width="2" stroke-dasharray="5,3" />
+                <line x1="350" y1="60" x2="350" y2="40" stroke="#f00" stroke-width="1" stroke-dasharray="3,3" />
+                <text x="360" y="30" fill="#f00" font-size="10" id="diagramValue">0 cm</text>
+            </svg>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="superelevationHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="superelevationHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/superelevation-languages.js"></script>
+    <script src="js/superelevation-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

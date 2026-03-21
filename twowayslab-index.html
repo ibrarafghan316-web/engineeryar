@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Way Slab Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleTwoWaySlabDarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div>
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="twoWaySlabLanguageSelect" class="language-select"
+                        onchange="changeTwoWaySlabLanguage(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول (مخفی) -->
+                    <select id="twoWaySlabCurrencySelect" class="currency-select" style="display: none;">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ دال دو‌طرفه</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showTwoWaySlabHistory()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ آرماتور، حجم بتن و بارهای دال دو‌طرفه</p>
+        </div>
+
+        <!-- ابعاد دال -->
+        <h5 class="section-title" id="slabDimensionsTitle">
+            <i class="fas fa-arrows-alt-h me-2"></i>ابعاد دال
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="spanLxLabel">طول دهانه کوتاه (Lx)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="spanLx" value="4" step="0.1" min="0">
+                        <span class="input-group-text">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="spanLyLabel">طول دهانه بلند (Ly)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="spanLy" value="5" step="0.1" min="0">
+                        <span class="input-group-text">m</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="slabThicknessLabel">ضخامت دال</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="slabThickness" value="150" step="5" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شرایط مرزی و نوع پانل -->
+        <div class="row m-0">
+            <div class="col-md-6">
+                <div class="content">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label" id="boundaryConditionLabel">شرایط مرزی</label>
+                            <select class="form-select" id="boundaryCondition">
+                                <option value="simply" selected>تکیه‌گاه ساده در چهار طرف</option>
+                                <option value="continuous">پیوسته</option>
+                                <option value="flat">دال تخت</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="content">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label" id="panelTypeLabel">نوع پانل</label>
+                            <select class="form-select" id="panelType">
+                                <option value="interior" selected>پانل داخلی</option>
+                                <option value="edge">پانل کناری</option>
+                                <option value="corner">پانل گوشه‌ای</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- خواص مصالح -->
+        <h5 class="section-title" id="materialPropertiesTitle">
+            <i class="fas fa-cubes me-2"></i>خواص مصالح
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="concreteGradeLabel">گریڈ کنکریت</label>
+                    <select class="form-select" id="concreteGrade" onchange="updateTwoWayConcreteStrength()">
+                        <option value="15">M15 (fck=15 MPa)</option>
+                        <option value="20" selected>M20 (fck=20 MPa)</option>
+                        <option value="25">M25 (fck=25 MPa)</option>
+                        <option value="30">M30 (fck=30 MPa)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="steelGradeLabel">گریڈ فولاد</label>
+                    <select class="form-select" id="steelGrade" onchange="updateTwoWaySteelStrength()">
+                        <option value="250">Fe250 (fy=250 MPa)</option>
+                        <option value="415" selected>Fe415 (fy=415 MPa)</option>
+                        <option value="500">Fe500 (fy=500 MPa)</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="fcLabel">fck (MPa)</label>
+                    <input type="number" class="form-control" id="fck" value="20" step="1" min="0" readonly>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="fyLabel">fy (MPa)</label>
+                    <input type="number" class="form-control" id="fy" value="415" step="1" min="0" readonly>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="coverLabel">پوشش بتن</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="concreteCover" value="20" step="5" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- پارامترهای بار -->
+        <h5 class="section-title" id="loadParametersTitle">
+            <i class="fas fa-weight-hanging me-2"></i>پارامترهای بار
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="deadLoadLabel">بار مرده (DL)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="deadLoad" value="1.5" step="0.1" min="0">
+                        <span class="input-group-text">kN/m²</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="liveLoadLabel">بار زنده (LL)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="liveLoad" value="2" step="0.1" min="0">
+                        <span class="input-group-text">kN/m²</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="superimposedDeadLoadLabel">بار مرده اضافی (SDL)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="sdl" value="1" step="0.1" min="0">
+                        <span class="input-group-text">kN/m²</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="loadFactorsLabel">ضرایب بار</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="number" class="form-control" id="gammaDL" value="1.5" step="0.1" min="1"
+                                placeholder="γDL">
+                        </div>
+                        <div class="col-6">
+                            <input type="number" class="form-control" id="gammaLL" value="1.5" step="0.1" min="1"
+                                placeholder="γLL">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- جزئیات آرماتور -->
+        <h5 class="section-title" id="reinforcementDetailsTitle">
+            <i class="fas fa-bars me-2"></i>جزئیات آرماتور
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="mainBarDiameterLabel">قطر میلگرد اصلی</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mainBarDia" value="12" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="distributionBarDiameterLabel">قطر میلگرد توزیع</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="distBarDia" value="10" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">فاصلۀ میلگرد Lx</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mainBarSpacingLx" value="150" step="10" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">فاصلۀ میلگرد Ly</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mainBarSpacingLy" value="150" step="10" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generateTwoWaySlabPDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateTwoWaySlab()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareTwoWaySlabResults()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveTwoWaySlabCalculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج - جداول -->
+        <div class="row m-0">
+            <div class="col-md-6">
+                <div class="result-table">
+                    <h6 class="text-center mb-3">نتایج طراحی</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>پارامتر</th>
+                                <th>مقدار</th>
+                                <th>واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>نسبت ابعاد (Ly/Lx)</td>
+                                <td id="aspectRatio">-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>ضریب αx</td>
+                                <td id="alphaX">-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>ضریب αy</td>
+                                <td id="alphaY">-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>وزن دال (خود وزن)</td>
+                                <td id="selfWeight">-</td>
+                                <td>kN/m²</td>
+                            </tr>
+                            <tr>
+                                <td>بار کل (خدمت)</td>
+                                <td id="totalServiceLoad">-</td>
+                                <td>kN/m²</td>
+                            </tr>
+                            <tr>
+                                <td>بار نهایی (wu)</td>
+                                <td id="ultimateLoad">-</td>
+                                <td>kN/m²</td>
+                            </tr>
+                            <tr>
+                                <td>لنگر Mx (kN·m/m)</td>
+                                <td id="momentLx">-</td>
+                                <td>kN·m/m</td>
+                            </tr>
+                            <tr>
+                                <td>لنگر My (kN·m/m)</td>
+                                <td id="momentLy">-</td>
+                                <td>kN·m/m</td>
+                            </tr>
+                            <tr>
+                                <td>عمق مؤثر (d)</td>
+                                <td id="effectiveDepth">-</td>
+                                <td>mm</td>
+                            </tr>
+                            <tr>
+                                <td>حداقل فولاد</td>
+                                <td id="minSteel">-</td>
+                                <td>mm²/m</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="result-table">
+                    <h6 class="text-center mb-3">نتایج آرماتور</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>پارامتر</th>
+                                <th>مقدار</th>
+                                <th>واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>فولاد مورد نیاز Lx</td>
+                                <td id="requiredSteelLx">-</td>
+                                <td>mm²/m</td>
+                            </tr>
+                            <tr>
+                                <td>فولاد تأمین شده Lx</td>
+                                <td id="providedSteelLx">-</td>
+                                <td>mm²/m</td>
+                            </tr>
+                            <tr>
+                                <td>فولاد مورد نیاز Ly</td>
+                                <td id="requiredSteelLy">-</td>
+                                <td>mm²/m</td>
+                            </tr>
+                            <tr>
+                                <td>فولاد تأمین شده Ly</td>
+                                <td id="providedSteelLy">-</td>
+                                <td>mm²/m</td>
+                            </tr>
+                            <tr>
+                                <td>ظرفیت خمشی Mx</td>
+                                <td id="momentCapacityLx">-</td>
+                                <td>kN·m/m</td>
+                            </tr>
+                            <tr>
+                                <td>ظرفیت خمشی My</td>
+                                <td id="momentCapacityLy">-</td>
+                                <td>kN·m/m</td>
+                            </tr>
+                            <tr>
+                                <td>ظرفیت برشی</td>
+                                <td id="shearCapacity">-</td>
+                                <td>kN/m</td>
+                            </tr>
+                            <tr>
+                                <td>کنترل خیز</td>
+                                <td id="deflectionRatio">-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>وضعیت Lx</td>
+                                <td id="statusLx" colspan="2">-</td>
+                            </tr>
+                            <tr>
+                                <td>وضعیت Ly</td>
+                                <td id="statusLy" colspan="2">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- نمایش فرمول‌ها -->
+        <div class="formula-box p-2 bg-light">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <small id="momentFormula">M = α × w × Lx²</small>
+                </div>
+                <div class="col-md-4">
+                    <small>αx, αy: ضرایب جدول</small>
+                </div>
+                <div class="col-md-4">
+                    <small>Ly/Lx = <span id="ratioDisplay">1.25</span></small>
+                </div>
+            </div>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="twoWaySlabHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="twoWaySlabHistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/twowayslab-languages.js"></script>
+    <script src="js/twowayslab-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

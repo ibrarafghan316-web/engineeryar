@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="prs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RCC 10Bar Beam with d2 Calculator</title>
+
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- استایل سفارشی -->
+    <link rel="stylesheet" href="master-style.css">
+</head>
+
+<body class="rtl">
+    <!-- دکمه حالت تاریک -->
+    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleRcc10barbeamD2DarkMode()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- منوی بالای اصلی -->
+    <div class="top-menu">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- <div class="col-md-6">
+                    <div class="menu-items">
+                        <span class="menu-item" id="menuQuantity">مقدار</span>
+                        <span class="menu-item" id="menuRcc">RCC</span>
+                        <span class="menu-item" id="menuArea">مساحت</span>
+                        <span class="menu-item" id="menuVolume">حجم</span>
+                        <span class="menu-item" id="menuConvert">تبدیل</span>
+                    </div>
+                </div> -->
+                <div class="col-md-6 text-left">
+                    <!-- انتخاب زبان -->
+                    <select id="rcc10barbeamD2LanguageSelect" class="language-select"
+                        onchange="changeRcc10barbeamD2Language(this.value)">
+                        <option value="prs">🇦🇫 دری</option>
+                        <option value="pus">🇦🇫 پښتو</option>
+                        <option value="eng">🇬🇧 English</option>
+                    </select>
+
+                    <!-- انتخاب واحد پول -->
+                    <select id="rcc10barbeamD2CurrencySelect" class="currency-select"
+                        onchange="changeRcc10barbeamD2CurrencyType(this.value)">
+                        <option value="AFN">؋ افغانی</option>
+                        <option value="USD">$ دالر</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="calculator-card" id="calculator-card">
+        <!-- هدر -->
+        <div class="header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h1 id="appTitle">محاسبۀ بیم ۱۰ سیخ RCC با دو قطر</h1>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- دکمه تاریخچه -->
+                    <button class="history-btn" onclick="showRcc10barbeamD2History()">
+                        <i class="fas fa-history"></i> <span id="historyBtn">تاریخچه</span>
+                    </button>
+                </div>
+            </div>
+            <p class="mt-2" id="appSubtitle">محاسبۀ کامل بیم کانکریتی با ۱۰ سیخ اصلی (دو قطر مختلف) و خاموت</p>
+
+            <!-- نرخ ارز -->
+            <div class="exchange-rate mt-2">
+                <small id="exchangeRateLabel">نرخ دالر:</small>
+                <input type="number" id="exchangeRate" value="85" min="1" step="1"
+                    class="form-control form-control-sm d-inline-block w-auto"
+                    onchange="updateRcc10barbeamD2ExchangeRate()">
+                <small>؋</small>
+            </div>
+        </div>
+
+        <!-- انتخاب واحد طول وگرید -->
+        <div class="unit-selector p-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <label class="form-label" id="lengthUnitLabel">واحد طول:</label>
+                    <select class="form-select" id="lengthUnit" onchange="changeRcc10barbeamD2LengthUnit()">
+                        <option value="m" id="meterOption">متر (m)</option>
+                        <option value="cm" id="cmOption">سانتیمتر (cm)</option>
+                        <option value="mm" id="mmOption">ملی‌متر (mm)</option>
+                        <option value="ft" id="ftOption">فوت (ft)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="gradeLabel">گریڈ:</label>
+                    <select class="form-select" id="concreteGrade" onchange="loadRcc10barbeamD2GradePreset()">
+                        <option value="m15">M15 (1:2:4)</option>
+                        <option value="m20" selected>M20 (1:1.5:3)</option>
+                        <option value="m25">M25 (1:1:2)</option>
+                        <option value="m30">M30 (1:0.75:1.5)</option>
+                        <option value="custom">دلخواه</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="beamTypeLabel">نوع بیم:</label>
+                    <select class="form-select" id="beamType">
+                        <option value="simplySupported" selected>تکیه گاه ساده</option>
+                        <option value="cantilever">طره‌ای</option>
+                        <option value="continuous">پیوسته</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="quantityLabel">تعداد بیمها:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="quantity" value="1" step="1" min="1">
+                        <span class="input-group-text">عدد</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ابعاد بیم -->
+        <h5 class="section-title" id="beamDimensionsTitle">
+            <i class="fas fa-arrows-alt-h me-2"></i>ابعاد بیم
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="sideALabel">عرض (a)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="beamWidth" value="0.5" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="sideBLabel">ارتفاع (b)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="beamHeight" value="0.9" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="lengthLabel">طولی بیم</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="beamLength" value="8" step="0.01" min="0">
+                        <span class="input-group-text unit-length">m</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="coverLabel">پوشش کانکریت</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="concreteCover" value="25" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نسبت مخلوط کانکریت -->
+        <h5 class="section-title" id="concreteMixTitle">
+            <i class="fas fa-mortar-pestle me-2"></i>نسبت مخلوط کانکریت
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" id="cementLabel">سیمنت:</label>
+                    <input type="number" class="form-control" id="cementRatio" value="1" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="sandLabel">ریگ:</label>
+                    <input type="number" class="form-control" id="sandRatio" value="1.5" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="aggregateLabel">جغل:</label>
+                    <input type="number" class="form-control" id="aggregateRatio" value="3" step="0.1" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" id="dryVolumeLabel">حجم خشک:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="dryVolume" value="1.55" step="0.01" min="0">
+                        <span class="input-group-text">m³</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="cementBagWeightLabel">وزن بوری سیمنت:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="cementBagWeight" value="50" step="1" min="0">
+                        <span class="input-group-text">kg</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="waterCementLabel">نسبت آب به سیمنت:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="waterCementRatio" value="0.55" step="0.01" min="0"
+                            max="1">
+                        <span class="input-group-text">٪</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="admixtureLabel">فیصدیadmixture:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="admixturePercent" value="0.01" step="0.01"
+                            min="0">
+                        <span class="input-group-text">٪</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- مشخصات فولاد -->
+        <h5 class="section-title" id="steelDetailsTitle">
+            <i class="fas fa-bars me-2"></i>مشخصات فولاد
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label" id="mainBarDia1Label">قطر d1</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mainBarDia1" value="22" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="mainBarDia2Label">قطر d2</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mainBarDia2" value="18" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="stirrupDiaLabel">قطر خاموت (R)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="stirrupDia" value="12.7" step="0.1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="stirrupSpacingLabel">فاصله خاموت (S1)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="stirrupSpacing" value="150" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="overlapLabel">هم‌پوشانی</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="overlap" value="0" step="1" min="0">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" id="barArrangementLabel">چیدمان:</label>
+                    <select class="form-select" id="barArrangement" onchange="updateBarDistribution()">
+                        <option value="fiveBottomFiveTop" selected>۵ پایین + ۵ بالا</option>
+                        <option value="sixBottomFourTop">۶ پایین + ۴ بالا</option>
+                        <option value="fourBottomSixTop">۴ پایین + ۶ بالا</option>
+                        <option value="sevenBottomThreeTop">۷ پایین + ۳ بالا</option>
+                        <option value="threeBottomSevenTop">۳ پایین + ۷ بالا</option>
+                        <option value="eightBottomTwoTop">۸ پایین + ۲ بالا</option>
+                        <option value="twoBottomEightTop">۲ پایین + ۸ بالا</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- توزیع سیخها -->
+        <div class="content" id="barDistributionSection">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <span id="d1DistributionLabel" class="info-label">توزیع سیخ d1:</span>
+                        <span id="d1Distribution" class="info-value">۵ عدد (پایین)</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <span id="d2DistributionLabel" class="info-label">توزیع سیخ d2:</span>
+                        <span id="d2Distribution" class="info-value">۵ عدد (بالا)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قیمت‌ها -->
+        <h5 class="section-title" id="pricesTitle">
+            <i class="fas fa-coins me-2"></i>قیمت‌ها (اختیاری)
+        </h5>
+        <div class="content">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="cementBagRateLabel">قیمت فی بوری سیمنت:</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="cementBagRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="sandRateLabel">قیمت ریگ (فی m³):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="sandRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="aggregateRateLabel">قیمت جغل (فی m³):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="aggregateRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="concreteRateLabel">قیمت کانکریت (فی m³):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="concreteRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="steelRateLabel">قیمت فولاد (فی کیلو):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="steelRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" id="formworkRateLabel">قیمت فارم ورک (فی m²):</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="formworkRate" value="0" step="1" min="0">
+                        <span class="input-group-text currency-symbol">؋</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اقدام -->
+        <div class="content">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="window.print()">
+                    <i class="fas fa-print"></i> <span id="printBtn">پرینت</span>
+                </button>
+                <button class="action-btn" onclick="generateRcc10barbeamD2PDF()">
+                    <i class="fas fa-file-pdf"></i> <span id="pdfBtn">PDF</span>
+                </button>
+                <button class="btn-calculate" onclick="calculateRcc10barbeamD2()">
+                    <i class="fas fa-calculator"></i> <span id="calculateBtn">محاسبه</span>
+                </button>
+                <button class="action-btn" onclick="shareRcc10barbeamD2Results()">
+                    <i class="fas fa-share-alt"></i> <span id="shareBtn">شریک</span>
+                </button>
+                <button class="action-btn" onclick="saveRcc10barbeamD2Calculation()">
+                    <i class="fas fa-save"></i> <span id="saveBtn">ذخیره</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نتایج - جدول فولاد -->
+        <div class="row m-0">
+            <div class="col-md-12">
+                <div class="result-table">
+                    <h6 class="text-center mb-3">نتایج فولاد</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مورد</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="steelVolumeText">حجم فولاد</td>
+                                <td id="steelVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="mainBar1CutLengthText">طول برش سیخ d1</td>
+                                <td id="mainBar1CutLength">-</td>
+                                <td class="length-unit">m</td>
+                            </tr>
+                            <tr>
+                                <td id="mainBar2CutLengthText">طول برش سیخ d2</td>
+                                <td id="mainBar2CutLength">-</td>
+                                <td class="length-unit">m</td>
+                            </tr>
+                            <tr>
+                                <td id="mainBar1NosText">تعداد سیخ d1</td>
+                                <td id="mainBar1Nos">-</td>
+                                <td class="nos-unit">عدد</td>
+                            </tr>
+                            <tr>
+                                <td id="mainBar2NosText">تعداد سیخ d2</td>
+                                <td id="mainBar2Nos">-</td>
+                                <td class="nos-unit">عدد</td>
+                            </tr>
+                            <tr>
+                                <td id="mainBar1WeightText">وزن سیخ d1</td>
+                                <td id="mainBar1Weight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="mainBar2WeightText">وزن سیخ d2</td>
+                                <td id="mainBar2Weight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="stirrupCutLengthText">طول برش خاموت</td>
+                                <td id="stirrupCutLength">-</td>
+                                <td class="length-unit">m</td>
+                            </tr>
+                            <tr>
+                                <td id="stirrupNosText">تعداد خاموت</td>
+                                <td id="stirrupNos">-</td>
+                                <td class="nos-unit">عدد</td>
+                            </tr>
+                            <tr>
+                                <td id="stirrupWeightText">وزن خاموت</td>
+                                <td id="stirrupWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr class="table-info">
+                                <td id="totalSteelWeightText">وزن کل فولاد</td>
+                                <td id="totalSteelWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="totalSteelCostText">قیمت کل فولاد</td>
+                                <td id="totalSteelCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- نتایج - سه جدول (حجم، وزن، قیمت) -->
+        <div class="row m-0">
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="volumeText">حجم</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح</th>
+                                <th id="quantityTh">مقدار</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="volumeText">حجم</td>
+                                <td id="volume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="dryVolumeText">حجم خشک</td>
+                                <td id="dryVolumeResult">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="cementVolumeText">سیمنت</td>
+                                <td id="cementVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="sandVolumeText">ریگ</td>
+                                <td id="sandVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="aggregateVolumeText">جغل</td>
+                                <td id="aggregateVolume">-</td>
+                                <td class="volume-unit">m³</td>
+                            </tr>
+                            <tr>
+                                <td id="formworkText">فارم ورک</td>
+                                <td id="formwork">-</td>
+                                <td>m²</td>
+                            </tr>
+                            <tr>
+                                <td id="cementBagsText">بوری‌های سیمنت</td>
+                                <td id="cementBags">-</td>
+                                <td id="bagsUnit">بوری</td>
+                            </tr>
+                            <tr>
+                                <td id="waterText">آب</td>
+                                <td id="water">-</td>
+                                <td>m³</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="weightText">وزن</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح</th>
+                                <th id="weightTh">وزن</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="concreteWeightText">کانکریت</td>
+                                <td id="concreteWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="cementWeightText">سیمنت</td>
+                                <td id="cementWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="sandWeightText">ریگ</td>
+                                <td id="sandWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="aggregateWeightText">جغل</td>
+                                <td id="aggregateWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="steelWeightText">فولاد</td>
+                                <td id="steelWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                            <tr>
+                                <td id="admixtureWeightText">اډمکچر</td>
+                                <td id="admixtureWeight">-</td>
+                                <td class="weight-unit">kg</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="result-table">
+                    <h6 class="text-center mb-3" id="costText">قیمت</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th id="materialTh">مصالح</th>
+                                <th id="costTh">قیمت</th>
+                                <th id="unitTh">واحد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="concreteCostText">کانکریت</td>
+                                <td id="concreteCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="cementCostText">سیمنت</td>
+                                <td id="cementCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="sandCostText">ریگ</td>
+                                <td id="sandCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="aggregateCostText">جغل</td>
+                                <td id="aggregateCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="steelCostText">فولاد</td>
+                                <td id="steelCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr>
+                                <td id="formworkCostText">فارم ورک</td>
+                                <td id="formworkCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr class="table-info">
+                                <td id="perM3CostText">قیمت فی متر مکعب</td>
+                                <td id="perM3Cost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                            <tr class="table-active">
+                                <td id="totalCostText">جمله قیمت</td>
+                                <td id="totalCost">-</td>
+                                <td class="currency-unit">؋</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- نمودار هزینه‌ها -->
+        <div class="chart-container">
+            <canvas id="rcc10barbeamD2CostChart"></canvas>
+        </div>
+
+        <!-- تبدیل واحدها -->
+        <div class="row m-0">
+            <div class="col-md-6">
+                <div class="unit-toggle" onclick="convertRcc10barbeamD2VolumeUnits()">
+                    <span class="badge">m³</span>
+                    <span class="badge">ft³</span>
+                    <span class="badge">yd³</span>
+                    <span class="badge">brass</span>
+                    <span class="float-left text-muted" id="clickToConvertVolume">کلیک کنید برای تبدیل حجم</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="unit-toggle" onclick="convertRcc10barbeamD2WeightUnits()">
+                    <span class="badge">kg</span>
+                    <span class="badge">lb</span>
+                    <span class="badge">tonne</span>
+                    <span class="badge">US ton</span>
+                    <span class="float-left text-muted" id="clickToConvertWeight">کلیک کنید برای تبدیل وزن</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- فوتر -->
+        <div class="footer-info">
+            <span><i class="far fa-clock"></i> <span id="currentTime"></span></span>
+            <span><i class="fas fa-wifi"></i> <span id="speedText">۱۰۶ KB/s</span></span>
+            <span><i class="fas fa-battery-three-quarters"></i> <span id="batteryText">۱۰۰٪</span></span>
+        </div>
+    </div>
+
+    <!-- مودال تاریخچه -->
+    <div class="modal fade" id="rcc10barbeamD2HistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalTitle">تاریخچه محاسبات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="rcc10barbeamD2HistoryModalBody">
+                    <!-- تاریخچه اینجا نمایش داده می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های جاوااسکریپت -->
+    <script src="js/rcc10barbeam-d2-languages.js"></script>
+    <script src="js/rcc10barbeam-d2-script.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
